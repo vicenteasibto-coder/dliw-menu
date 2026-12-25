@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dliw">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dliw Menu</title>
+    <style>
+        body {
+            transition: opacity ease-in 0.2s;
+        }
+
+        body[unresolved] {
+            opacity: 0;
+            display: block;
+            overflow: hidden;
+            position: relative;
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #087bff;
+            --primary-glow: rgba(0, 119, 255, 0.55);
+            --bg-glass: rgba(5, 8, 16, 0.94);
+            --border-glass: rgba(0, 119, 255, 0.28);
+            --text-main: #ffffff;
+            --text-dim: #a9b8cc;
+            --banner-img: url('https://i.ibb.co/tMXTZB9v/image.png');
+        }
+
+        /* Dliw default theme: midnight black + electric blue */
+        html[data-theme="dliw"] {
+            --primary: #087bff;
+            --primary-glow: rgba(0, 119, 255, 0.55);
+            --banner-img: url('https://i.ibb.co/tMXTZB9v/image.png');
+            --bg-glass: rgba(5, 8, 16, 0.96);
+            --border-glass: rgba(0, 119, 255, 0.28);
+            --text-main: #ffffff;
+            --text-dim: #a9b8cc;
+        }
+
+        /* Themes */
+        html[data-theme="troll"] {
+            --primary: #ffffff;
+            --primary-glow: rgba(255, 255, 255, 0.5);
+            --banner-img: url('https://i.ibb.co/KcX5CssK/image.png');
+            --bg-glass: rgba(0, 90, 220, 0.95); /* Solid blue background */
+            --border-glass: rgba(255, 255, 255, 0.2);
+            --text-main: #ffffff;
+            --text-dim: #d0e5ff;
+        }
+
+        html[data-theme="white"] {
+            --primary: #ffffff;
+            --primary-glow: rgba(255, 255, 255, 0.5);
+            --banner-img: url('https://i.ibb.co/MyP1Wbz7/image.png');
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --border-glass: rgba(0, 0, 0, 0.1);
+            --text-main: #000000;
+            --text-dim: #333333;
+        }
+
+        html[data-theme="black"] {
+            --primary: #000000;
+            --primary-glow: rgba(0, 0, 0, 0.5);
+            --banner-img: url('https://i.ibb.co/Q7hrnbbL/image.png');
+            --bg-glass: rgba(5, 5, 5, 0.95);
+            --border-glass: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-dim: #888888;
+        }
+
+        html[data-theme="red"] {
+            --primary: #ff0000;
+            --primary-glow: rgba(255, 0, 0, 0.5);
+            --banner-img: url('https://i.ibb.co/XzS8tF7/red-banner.png');
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            background: none !important;
+            background-color: transparent !important;
+            color: var(--text-main);
+            user-select: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Menu Container */
+        #menu-container {
+            position: absolute;
+            top: 26%;
+            left: 12%;
+            width: 320px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: none;
+            /* Controlled via JS */
+            flex-direction: column;
+            overflow: visible;
+            animation: fadeInScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Header / Banner */
+        .header {
+            width: 100%;
+            height: 90px;
+            background-color: rgba(0, 0, 0, 0.3);
+            background-image: linear-gradient(rgba(0, 5, 15, 0.58), rgba(0, 5, 15, 0.78)), var(--banner-img);
+            background-size: cover;
+            background-position: center;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border-radius: 11px 11px 0 0;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        #brand-title {
+            position: relative;
+            z-index: 1;
+            color: #ffffff;
+            font-size: 2.25rem;
+            font-weight: 600;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px var(--primary-glow), 0 0 24px var(--primary-glow);
+        }
+
+        #brand-title span {
+            color: var(--primary);
+        }
+
+        /* Items List */
+        .items {
+            padding: 10px;
+            padding-left: 30px;
+            margin-left: -20px;
+            width: calc(100% + 20px);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 400px;
+            overflow-y: scroll;
+            direction: rtl;
+        }
+
+        .items::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .items::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        .items::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .item {
+            direction: ltr;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            font-weight: 400;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            color: var(--text-dim);
+        }
+
+        .item.active {
+            background: rgba(0, 119, 255, 0.14);
+            border-color: var(--primary);
+            color: var(--text-main);
+            font-weight: 600;
+            transform: translateX(4px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        html[data-theme="white"] .item.active {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+
+        html[data-theme="troll"] .item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Switch */
+        .checkbox {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        html[data-theme="white"] .checkbox {
+            background: rgba(0, 0, 0, 0.1);
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .item.active .checkbox {
+            border-color: var(--primary);
+        }
+
+        .checkbox::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .checkbox.checked::before {
+            left: 18px;
+            background: #ffffff;
+        }
+
+        html[data-theme="white"] .checkbox.checked::before {
+            background: #000000;
+        }
+
+        /* Description Footer */
+        .desc-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px 15px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-align: center;
+            border-top: 1px solid var(--border-glass);
+            min-height: 20px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            border-radius: 0 0 11px 11px;
+        }
+
+        html[data-theme="white"] .desc-box {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        html[data-theme="troll"] .desc-box {
+            background: rgba(0, 0, 0, 0.15);
+            border-top-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Notifications */
+        #notif-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .notif {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            width: 280px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            position: relative;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        .notif::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent);
+            pointer-events: none;
+        }
+
+        html[data-theme="white"] .notif::before {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.05), transparent);
+        }
+
+        .notif.success {
+            border-left-color: #00e676;
+        }
+
+        .notif.error {
+            border-left-color: #ff1744;
+        }
+
+        .notif.info {
+            border-left-color: #00b0ff;
+        }
+
+        .notif-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .notif-msg {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            font-weight: 300;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%) scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(120%) scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="menu-container">
+        <div class="header">
+            <div id="brand-title">Dliw<span> Menu</span></div>
+        </div>
+        <div class="items" id="m-items">
+
+        </div>
+        <div class="desc-box" id="m-desc">Dliw Menu</div>
+    </div>
+
+    <div id="notif-container"></div>
+
+    <script>
+        // Setup AuraBridge global variables to satisfy AuraMini.lua checks
+        window.__2m96MenuReady = true;
+        document.body.removeAttribute("unresolved");
+
+        const menuContainer = document.getElementById('menu-container');
+        const itemsContainer = document.getElementById('m-items');
+        const descEl = document.getElementById('m-desc');
+        const notifContainer = document.getElementById('notif-container');
+
+        // Handle Messages from Lua (NUI / DUI)
+        window.addEventListener('message', function (event) {
+            let data = event.data;
+            if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch (e) { return; }
+            }
+            if (!data) return;
+
+            if (data.action === 'showUI') {
+                menuContainer.style.display = 'flex';
+            }
+            else if (data.action === 'hideUI') {
+                menuContainer.style.display = 'none';
+            }
+            else if (data.action === 'updateMenu') {
+                if (data.visible !== undefined) {
+                    menuContainer.style.display = data.visible ? 'flex' : 'none';
+                }
+
+                // Banner update support if provided
+                if (data.bannerUrl) {
+                    document.documentElement.style.setProperty('--banner-img', `url('${data.bannerUrl}')`);
+                }
+
+                itemsContainer.innerHTML = '';
+
+                if (data.items && data.items.length > 0) {
+                    let activeItemEl = null;
+                    data.items.forEach(item => {
+                        const isHovered = (item.index - 1) === data.selectedIndex;
+
+                        const div = document.createElement('div');
+                        div.className = 'item' + (isHovered ? ' active' : '');
+
+                        let rightSide = '';
+                        if (item.type === 'checkbox') {
+                            rightSide = `<div class="checkbox ${item.checked ? 'checked' : ''}"></div>`;
+                        }
+
+                        div.innerHTML = `<span>${item.label}</span>${rightSide}`;
+                        itemsContainer.appendChild(div);
+
+                        if (isHovered) {
+                            activeItemEl = div;
+                            descEl.textContent = item.desc || "No description provided.";
+                        }
+                    });
+                    
+                    if (activeItemEl) {
+                        setTimeout(() => {
+                            activeItemEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+                        }, 10);
+                    }
+                }
+            }
+            else if (data.action === 'notification') {
+                const notif = document.createElement('div');
+                notif.className = `notif ${data.nType || 'info'}`;
+
+                notif.innerHTML = `
+                    <div class="notif-title">${data.title}</div>
+                    <div class="notif-msg">${data.message}</div>
+                `;
+
+                notifContainer.appendChild(notif);
+
+                setTimeout(() => {
+                    notif.style.animation = 'fadeOut 0.3s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards';
+                    setTimeout(() => notif.remove(), 300);
+                }, data.duration || 3000);
+            }
+            else if (data.action === 'setTheme') {
+                document.documentElement.setAttribute('data-theme', data.theme);
+            }
+            else if (data.action === 'setBanner') {
+                document.documentElement.style.setProperty('--banner-img', `url('${data.url}')`);
+            }
+        });
+
+        // Expose navigation back to Lua if needed
+        window.__2m96Nav = function (cmd) {
+            // If running in FiveM NUI mode instead of pure DUI
+            if (window.GetParentResourceName) {
+                fetch('https://' + GetParentResourceName() + '/menuAction', {
+                    method: 'POST',
+                    body: JSON.stringify({ action: cmd })
+                }).catch(() => { });
+            }
+        };
+    </script>
+</body>
+
+</html>
